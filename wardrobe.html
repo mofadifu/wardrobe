@@ -743,7 +743,7 @@ function showTimeline(){
   var content=mine.length?mine.map(function(c,i){
     var tags=[];if(c.balance>0)tags.push('<span style="background:#FFF3E0;color:#E65100;font-size:9px;padding:1px 6px;border-radius:6px">待付¥'+F(c.balance)+'</span>');
     if(c.styles&&c.styles[0])tags.push('<span style="background:#FFF0F4;color:#FF9CB0;font-size:9px;padding:1px 6px;border-radius:6px">'+c.styles[0]+'</span>');
-    return'<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F5F0F2;align-items:center"><div style="font-size:30px">'+c.emoji||'👗'+'</div><div style="flex:1"><b>'+c.name+'</b><div style="font-size:10px;color:#999">'+c.purchaseDate+' · ¥'+F(c.price)+'</div><div>'+tags.join(' ')+'</div></div></div>'
+    return'<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F5F0F2;align-items:center"><div style="font-size:30px">'+(c.coverImage?'<img src="'+c.coverImage+'" style="width:40px;height:40px;border-radius:10px;object-fit:cover">':'👗')+'</div><div style="flex:1"><b>'+c.name+'</b><div style="font-size:10px;color:#999">'+(c.purchaseDate||'未知')+' · ¥'+F(c.price)+'</div><div>'+tags.join(' ')+'</div></div></div>'
   }).join(''):'<div style="text-align:center;padding:20px;color:#999">还没有衣物记录</div>';
   showPopup('📅 购入时间轴',content)
 }
