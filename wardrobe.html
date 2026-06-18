@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0">
+<title>我的衣柜 · 少女穿搭管理</title>
+<style>
+:root{
+  --pink:#FF9CB0; --pinkL:#FFC0CB; --pinkBg:#FFF0F4;
+  --lavender:#E8D0F0; --mint:#C8E8D8; --cream:#FFFAF5;
+  --orange:#FFAB91; --bg:#FFF5F7; --white:#FFF;
+  --text:#5D4037; --text2:#AB8E80; --text3:#D7CCC8;
+  --success:#81C784; --danger:#FF8A80; --border:#F5E0E8;
+  --radius:20px; --radiusBtn:28px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'PingFang SC','Noto Sans SC','KaiTi',sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px;
+  max-width:420px; margin:0 auto; min-height:100vh;
+  user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+  background-image:
+    radial-gradient(ellipse at 15% 10%,rgba(255,156,176,.04),transparent 50%),
+    radial-gradient(ellipse at 85% 90%,rgba(232,208,240,.04),transparent 50%);
+}
+
+/* 美乐蒂全页背景 */
+.melody-bg{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:url('mymelody.png') center/cover no-repeat;
+  opacity:.15;z-index:0;pointer-events:none;
+}
+
+/* ====== 侧边栏 - 美乐蒂蕾丝风 ====== */
+.app{display:flex;height:100vh;overflow:hidden;position:relative;z-index:1;background:transparent}
+.sidebar{
+  width:80px;background:rgba(255,245,247,.85);
+  display:flex;flex-direction:column;justify-content:space-between;
+  align-items:center;padding:30px 0 20px;
+  border-right:1px solid rgba(245,224,232,.5);flex-shrink:0;
+  position:relative;z-index:2;
+}
+.sidebar::after{display:none}
+.sidebar-nav{display:flex;flex-direction:column;align-items:center;gap:6px}
+.side-btn{
+  width:54px;height:54px;border-radius:20px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;transition:.2s;
+  border:none;background:rgba(255,255,255,.35);font-size:10px;color:var(--text2);gap:2px
+}
+.side-btn:active{background:rgba(255,240,244,.5);transform:scale(.9)}
+.side-btn .sicon{font-size:22px}
+.side-btn.new{background:linear-gradient(135deg,#FF9CB0,#FFC0CB);color:#FFF;box-shadow:0 3px 12px rgba(255,156,176,.3);font-weight:700}
+.closet-tag{
+  background:rgba(255,240,244,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  color:var(--pink);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;
+  cursor:pointer;border:1px solid rgba(255,156,176,.3);
+}
+
+/* ====== 主区域 ====== */
+.main{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:100px;background:transparent;min-width:0}
+.top-bar{padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.top-bar::before{content:'🌸';font-size:14px;line-height:28px}
+.top-btn{
+  font-size:11px;color:var(--pink);background:rgba(255,240,244,.8);
+  padding:6px 14px;border-radius:20px;cursor:pointer;border:1px solid #FFD0DC
+}
+.top-btn:active{background:#FFE0E8}
+.top-btn.danger{color:#E57373;background:#FFF0F0;border-color:#FFCDD2}
+
+/* 统计卡片 */
+.stats-card{
+  background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-radius:24px;padding:22px 18px;
+  margin:0 12px 12px;box-shadow:0 4px 16px rgba(255,156,176,.06);
+  border:1px solid rgba(245,224,232,.4);position:relative;overflow:hidden
+}
+.stats-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#FF9CB0,#FFC0CB,#E8D0F0,#FF9CB0);border-radius:3px 3px 0 0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:center}
+.stat-val{font-size:34px;font-weight:800;display:block;background:linear-gradient(135deg,#5D4037,#8D6E63);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-val.price{background:linear-gradient(135deg,#FF9CB0,#E57373);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:26px}
+.stat-label{font-size:11px;color:var(--text2);margin-top:2px}
+.stats-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed #F5E0E8;font-size:11px;color:var(--text2)}
+.stats-row span{display:flex;align-items:center;gap:4px}
+.stats-row .val{color:var(--text)}
+
+/* Switch - 美乐蒂粉 */
+.switch{width:44px;height:24px;background:#E8D0F0;border-radius:12px;position:relative;cursor:pointer;transition:.3s}
+.switch.on{background:linear-gradient(135deg,#FF9CB0,#FFC0CB)}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:#FFF;border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.switch.on::after{left:22px}
+
+/* 衣物网格 */
+.clothing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px 40px;width:100%}
+.clothing-card{
+  background:rgba(255,255,255,.85);border-radius:16px;overflow:hidden;
+  cursor:pointer;transition:.15s;border:1px solid rgba(245,224,232,.4);
+  box-shadow:0 2px 8px rgba(255,156,176,.06);width:100%
+}
+.clothing-card:active{transform:scale(.97)}
+.clothing-card .cover{width:100%;height:100px;background:linear-gradient(135deg,#FFF0F4,#FFFAF5);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:36px}
+.clothing-card .info{padding:6px 8px}
+.clothing-card .cname{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clothing-card .cprice{font-size:12px;color:var(--pink);font-weight:700;margin-top:1px}
+.clothing-card .ctags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.ctag{font-size:8px;padding:1px 6px;border-radius:10px;background:linear-gradient(135deg,#FFF0F4,#FFE0E8);color:var(--pink)}
+.ctag{font-size:9px;padding:2px 8px;border-radius:10px;background:linear-gradient(135deg,#FFF0F4,#FFE0E8);color:var(--pink)}
+
+/* 空状态 */
+.empty{text-align:center;padding:60px 20px;color:var(--text2);font-size:13px}
+.empty .eicon{font-size:60px;display:block;margin-bottom:12px;animation:float 2.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* 底部操作栏 - 美乐蒂花边 */
+.bottom-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:100;
+  width:100%;max-width:420px;background:rgba(255,250,245,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(245,224,232,.4);display:flex;overflow-x:auto;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:4px;z-index:100
+}
+.bottom-bar::-webkit-scrollbar{display:none}
+.bbtn{display:flex;flex-direction:column;align-items:center;min-width:50px;flex-shrink:0;cursor:pointer;border:none;background:none;font-size:9px;color:#AB8E80;gap:3px;padding:4px 2px}
+.bbtn:active{background:rgba(255,240,244,.4);border-radius:14px}
+.bbtn .bi{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,255,255,.5);border:1px solid rgba(245,224,232,.4)}
+.bbtn.add .bi{background:linear-gradient(135deg,#FF9CB0,#FFC0CB);color:#FFF;border:none;box-shadow:0 3px 12px rgba(255,156,176,.3);font-size:20px}
+
+/* ====== 弹窗 - 美乐蒂花边 ====== */
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,#FFF5F7,#FFFAF5);
+  z-index:200;animation:slideUp .3s ease-out;display:none;
+  flex-direction:column;max-width:420px;margin:0 auto;
+}
+.modal-overlay.show{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;background:linear-gradient(180deg,#FFF5F7,#FFFAF5);
+  border-bottom:1px solid #F5E0E8;position:relative
+}
+.modal-header::after{content:'🎀';font-size:14px;position:absolute;bottom:-7px;left:50%;transform:translateX(-50%)}
+.modal-title{font-size:18px;font-weight:700;color:var(--pink)}
+.modal-close{font-size:24px;color:var(--text2);cursor:pointer;padding:4px}
+
+/* 页面指示器 */
+.page-dots{display:flex;justify-content:center;gap:10px;padding:14px 0;background:linear-gradient(180deg,#FFFAF5,#FFF5F7)}
+.page-dot{width:10px;height:10px;border-radius:50%;background:#E8D0F0;transition:.3s}
+.page-dot.on{background:linear-gradient(135deg,#FF9CB0,#FFC0CB);width:28px;border-radius:5px;box-shadow:0 2px 6px rgba(255,156,176,.3)}
+
+/* 表单区 */
+.form-pages{flex:1;overflow:hidden;position:relative}
+.form-page{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;padding:16px 20px 60px;background:linear-gradient(180deg,#FFF5F7,#FFFAF5);transition:transform .3s;display:none}
+.form-page.active{display:block;transform:translateX(0)}
+.form-group{margin-bottom:20px}
+.form-label{font-size:13px;font-weight:600;margin-bottom:8px;display:block;color:#5D4037}
+.input{
+  width:100%;height:44px;background:#FFFAF5;border:1px solid #F5E0E8;
+  border-radius:16px;padding:0 14px;font-size:14px;color:var(--text);outline:none
+}
+.input:focus{border-color:var(--pink);background:#FFF;box-shadow:0 0 0 3px rgba(255,156,176,.08)}
+.textarea{
+  width:100%;min-height:130px;background:#FFFAF5;border:1px solid #F5E0E8;
+  border-radius:16px;padding:12px 14px;font-size:14px;color:var(--text);outline:none;resize:none
+}
+.select{
+  width:100%;height:44px;background:#FFFAF5;border:1px solid #F5E0E8;
+  border-radius:16px;padding:0 14px;font-size:14px;color:var(--text);appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23AB8E80' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center
+}
+
+/* 按钮 - 美乐蒂糖果风 */
+.btn{display:inline-block;padding:10px 28px;border-radius:28px;font-size:14px;font-weight:600;cursor:pointer;border:none;text-align:center;transition:.15s}
+.btn-pink{background:linear-gradient(135deg,#FF9CB0,#FFC0CB);color:#FFF;box-shadow:0 4px 14px rgba(255,156,176,.3)}
+.btn-orange{background:linear-gradient(135deg,#FFAB91,#FFCC80);color:#FFF;box-shadow:0 3px 10px rgba(255,171,145,.2)}
+.btn-gray{background:#F5F0F2;color:var(--text2);border:1px solid #F0E0E5}
+.btn:active{opacity:.85;transform:scale(.97)}
+.btn-full{width:100%;margin:0}
+
+/* 标签 */
+.tag-group{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:6px 16px;border-radius:22px;font-size:11px;cursor:pointer;border:1px solid #F0E0E5;background:#FFFAF5;color:var(--text2);transition:.2s}
+.tag.on{background:linear-gradient(135deg,#FFF0F4,#FFE0E8);border-color:#FF9CB0;color:#FF9CB0}
+.tag .remove{margin-left:3px;color:#FF9CB0;font-weight:700;cursor:pointer}
+
+/* 上传 - 美乐蒂花边 */
+.upload-box{width:160px;height:160px;border:2px dashed #FF9CB0;border-radius:20px;background:linear-gradient(135deg,#FFF5F7,#FFF0F4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.upload-box img{width:100%;height:100%;object-fit:cover}
+.upload-box .up-icon{font-size:36px;margin-bottom:4px}
+.upload-box .up-text{font-size:11px;color:#FF9CB0}
+.upload-grid{display:flex;flex-wrap:wrap;gap:8px}
+.upload-small{width:72px;height:72px;border-radius:14px;overflow:hidden;border:1px solid #F5E0E8}
+.upload-small img{width:100%;height:100%;object-fit:cover}
+.upload-add{width:72px;height:72px;border:2px dashed #FF9CB0;border-radius:14px;background:linear-gradient(135deg,#FFF5F7,#FFF0F4);display:flex;align-items:center;justify-content:center;font-size:28px;color:#FF9CB0;cursor:pointer}
+.form-check{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--text2)}
+.tag-input-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.tag-input{flex:1;height:36px;background:#FFFAF5;border:1px solid #F5E0E8;border-radius:12px;padding:0 10px;font-size:12px;outline:none}
+
+/* 双按钮 */
+.dual-btns{display:flex;gap:10px;padding:16px 20px 30px;background:transparent}
+.dual-btns button{flex:1;margin:0}
+
+/* Toast */
+.toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#81C784,#A5D6A7);color:#FFF;padding:12px 28px;border-radius:24px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 12px rgba(129,199,132,.3)}
+.toast.on{opacity:1}
+
+/* 内弹窗 */
+.inner-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(93,64,55,.2);z-index:300;display:none;align-items:center;justify-content:center;max-width:420px;margin:0 auto}
+.inner-modal.show{display:flex}
+.inner-card{background:var(--white);border-radius:24px;padding:24px;width:88%;max-height:60vh;overflow-y:auto;border:1px solid #F5E0E8;box-shadow:0 8px 30px rgba(255,156,176,.12)}
+.inner-title{font-size:16px;font-weight:700;text-align:center;margin-bottom:16px;color:var(--pink)}
+.tpl-item{padding:14px;border-radius:14px;cursor:pointer;margin-bottom:6px;background:#FFFAF5;border:1px solid #F5E0E8}
+.tpl-item:active{background:linear-gradient(135deg,#FFF0F4,#FFE0E8);border-color:#FF9CB0}
+.tpl-name{font-weight:600}.tpl-price{color:var(--pink);font-weight:700;margin:0 8px}.tpl-style{font-size:11px;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<div class="melody-bg"></div>
+<div class="app">
+<!-- ====== 左侧边栏 ====== -->
+<div class="sidebar">
+  <div class="sidebar-nav">
+    <button class="side-btn" id="searchBtn" onclick="toggleSearch()"><img src="assets/search_icon.png" style="width:32px;height:32px;border-radius:10px"><span style="font-size:9px">搜索</span></button>
+    <button class="side-btn" onclick="showTimeline()"><img src="assets/time_icon.png" style="width:32px;height:32px;border-radius:10px"><span style="font-size:9px">时间</span></button>
+    <button class="side-btn" onclick="showStats()"><img src="assets/stats_icon.png" style="width:32px;height:32px;border-radius:10px"><span style="font-size:9px">统计</span></button>
+    <button class="side-btn" onclick="showToast('更多开发中')"><span class="sicon">⋯</span>更多</button>
+  </div>
+  <div class="closet-tag" onclick="switchCloset()" id="closetTag">lo</div>
+</div>
+
+<!-- ====== 主区域 ====== -->
+<div class="main" id="mainArea">
+  <!-- 顶部信息条 -->
+  <div style="display:flex;justify-content:space-around;padding:8px 16px;font-size:12px;color:#5D4037">
+    <span>💰 总价 <b style="color:#FF9CB0" id="topTotal">¥0</b></span>
+    <span>👗 收纳 <b style="color:#FF9CB0" id="topCount">0</b>件</span>
+    <span>📋 尾款 <b style="color:#E65100" id="topBalance">¥0</b></span>
+  </div>
+  <!-- 搜索栏 -->
+  <div id="searchBar" style="display:none;margin:0 12px 8px;background:rgba(255,255,255,0.85);border-radius:20px;padding:10px 14px;border:1px solid #F5E0E8">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+      <input id="searchInput" class="input" placeholder="🔍 搜索服饰名称..." style="flex:1;height:36px;font-size:13px" oninput="applySearch()">
+      <button class="btn btn-pink" style="padding:4px 12px;font-size:11px" onclick="clearSearch()">✕</button>
+    </div>
+    <div id="filterChips" style="display:flex;flex-wrap:wrap;gap:4px;font-size:10px"></div>
+    <div id="searchResult" style="font-size:10px;color:#999;margin-top:4px;text-align:center"></div>
+  </div>
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <button class="top-btn danger" onclick="deleteCloset()">删除</button>
+  </div>
+
+
+  <!-- 衣物列表 -->
+  <div class="clothing-grid" id="clothingGrid"></div>
+  <div class="empty" id="emptyState"></div>
+</div>
+</div>
+
+<!-- ====== 底部操作栏 ====== -->
+<div class="bottom-bar">
+  <button class="bbtn add" onclick="openAdd()"><span class="bi"><img src="assets/add.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>添加</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi"><img src="assets/batch.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>批量</button>
+  <button class="bbtn" onclick="toggleSort()"><span class="bi"><img src="assets/sort.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>排序</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi"><img src="assets/edit.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>编辑</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi"><img src="assets/match.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>搭配</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi"><img src="assets/layout.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>布局</button>
+  <button class="bbtn" id="multiSelectBtn" onclick="toggleMultiSelect()"><span class="bi">☑</span>多选</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi">📸</span>截图</button>
+  <button class="bbtn" onclick="showToast('开发中')"><span class="bi">🔍</span>筛选</button>
+</div>
+
+<!-- ====== 新增服饰弹窗 ====== -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-header">
+    <span></span>
+    <span class="modal-title">新增服饰</span>
+    <span class="modal-close" onclick="closeAdd()">✕</span>
+  </div>
+  <div class="page-dots">
+    <span class="page-dot on" id="dot0"></span>
+    <span class="page-dot" id="dot1"></span>
+    <span class="page-dot" id="dot2"></span>
+  </div>
+  <div class="form-pages" id="formPages"
+       ontouchstart="touchStartX=event.touches[0].clientX"
+       ontouchend="handleSwipe(event.changedTouches[0].clientX)">
+
+    <!-- 第一屏 -->
+    <div class="form-page active" id="page0">
+      <div class="form-group"><span class="form-label">所属衣柜</span><select class="select" id="fmCloset"></select></div>
+      <div class="form-group"><button class="btn btn-pink btn-full" onclick="openTemplate()">📖 选择图鉴（自动回填信息）</button></div>
+      <div class="form-group">
+        <span class="form-label">服饰封面图</span>
+        <div class="upload-box" onclick="uploadCover()"><img id="coverPreview"><span class="up-icon" id="coverIcon">📷</span><span class="up-text" id="coverText">点击上传封面</span></div>
+        <label class="form-check"><input type="checkbox" id="fmCompress" checked onchange="fm.imageCompressed=this.checked">上传时自动压缩图片</label>
+      </div>
+      <div class="form-group"><span class="form-label">服饰名称 *</span><input class="input" placeholder="例如：粉色兔耳卫衣" id="fmName"></div>
+      <div class="form-group"><span class="form-label">购买来源</span><select class="select" id="fmSource"><option>淘宝</option><option>京东</option><option>拼多多</option><option>线下实体店</option><option>闲鱼</option><option>代购</option><option>礼物</option><option>其他</option></select></div>
+      <div class="form-group"><span class="form-label">价格</span><input class="input" type="number" placeholder="0.00" id="fmPrice" value="0" oninput="updateBalance()"></div>
+      <div class="form-group"><span class="form-label">已付定金</span><input class="input" type="number" placeholder="0.00" id="fmDeposit" value="0" oninput="updateBalance()"></div>
+      <div class="form-group"><span class="form-label">尺码</span><select class="select" id="fmSize"><option value="">请选择尺码</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>均码</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>自定义</option></select></div>
+      <div class="form-group" id="balanceGroup" style="display:none"><span class="form-label">待付尾款 · 开始日</span><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;background:#FFF3E0;border-radius:12px;padding:10px 14px;color:#E65100;font-weight:700" id="balanceDisplay">¥0</div><input class="input" type="date" id="fmBalanceDue" style="flex:1;height:44px"></div></div>
+      <div class="dual-btns"><button class="btn btn-gray" onclick="closeAdd()">取消</button><button class="btn btn-pink" onclick="submitForm()">确认添加</button></div>
+    </div>
+
+    <!-- 第二屏 -->
+    <div class="form-page" id="page1">
+      <div class="form-group"><button class="btn btn-orange btn-full" onclick="goToBalance()">💰 尾款设置</button></div>
+      <div class="form-group"><span class="form-label" style="display:flex;justify-content:space-between">计入总价 <span class="switch on" id="fmTotalSwitch" onclick="toggleSwitch('fmTotalSwitch','fmTotal')"></span></span></div>
+      <div class="form-group"><span class="form-label">选择颜色</span><div class="tag-group" id="colorTags"></div></div>
+      <div class="form-group"><span class="form-label">拥有状态</span><div class="tag-group" id="statusTags"></div></div>
+      <div class="form-group"><span class="form-label">主要风格</span><div class="tag-group" id="styleTags"></div></div>
+      <div class="form-group"><span class="form-label">版型部位</span><select class="select" id="fmCategory"><option>上装</option><option>下装</option><option>连衣裙</option><option>外套</option><option>鞋履</option><option>包袋</option><option>配饰</option><option>其他</option></select></div>
+      <div class="form-group">
+        <span class="form-label">自定义标签</span>
+        <div class="tag-group" id="customTags"></div>
+        <div class="tag-input-row"><input class="tag-input" placeholder="输入标签后点添加" id="tagInput"><button class="btn btn-pink" style="font-size:11px;padding:6px 14px" onclick="addCustomTag()">添加</button></div>
+      </div>
+      <div class="form-group"><span class="form-label">适宜季节</span><div class="tag-group" id="seasonTags"></div></div>
+      <div class="dual-btns"><button class="btn btn-gray" onclick="closeAdd()">取消</button><button class="btn btn-pink" onclick="submitForm()">确认添加</button></div>
+    </div>
+
+    <!-- 第三屏 -->
+    <div class="form-page" id="page2">
+      <div class="form-group"><span class="form-label">适宜季节</span><div class="tag-group" id="seasonTags2"></div></div>
+      <div class="form-group"><span class="form-label">笔记</span><textarea class="textarea" placeholder="记录这件衣服的故事..." id="fmNotes" maxlength="500"></textarea><span style="font-size:10px;color:#CCC;float:right" id="noteCount">0/500</span></div>
+      <div class="form-group"><span class="form-label">穿着次数</span><input class="input" type="number" placeholder="0" id="fmWear" value="0"></div>
+      <div class="form-group"><span class="form-label">收纳位置</span><input class="input" placeholder="如：主卧衣柜上层左格" id="fmLocation"></div>
+      <div class="form-group"><span class="form-label">购入时间</span><input class="input" type="date" id="fmDate"></div>
+      <div class="form-group">
+        <span class="form-label">详情图（最多9张）</span>
+        <div class="upload-grid" id="detailGrid">
+          <div class="upload-add" onclick="uploadDetail()">＋</div>
+        </div>
+        <label class="form-check"><input type="checkbox" id="fmCompress2" checked onchange="fm.imageCompressed=this.checked">上传时自动压缩图片</label>
+      </div>
+      <div class="dual-btns"><button class="btn btn-gray" onclick="closeAdd()">取消</button><button class="btn btn-pink" onclick="submitForm()">确认添加</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 图鉴弹窗 -->
+<div class="inner-modal" id="tplModal">
+  <div class="inner-card">
+    <div class="inner-title">📖 选择图鉴模板</div>
+    <div id="tplList"></div>
+    <button class="btn btn-gray btn-full" style="margin-top:12px" onclick="document.getElementById('tplModal').classList.remove('show')">关闭</button>
+  </div>
+</div>
+
+<!-- 衣柜切换弹窗 -->
+<div class="inner-modal" id="closetModal">
+  <div class="inner-card">
+    <div class="inner-title">选择衣柜</div>
+    <div id="closetList"></div>
+    <button class="btn btn-pink btn-full" style="margin-top:12px" onclick="document.getElementById('closetModal').classList.remove('show')">确定</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ====== 数据管理 ======
+const SK='wardrobe_v1';
+let closets=[],clothings=[],curId='';
+let multiSelectMode=false,selectedIds=[];
+let editId=null; // 编辑中的衣物ID，null=新增模式
+const COLORS=['粉','白','黑','红','蓝','绿','黄','紫','灰','米','棕','橙'];
+const STATUS=['已拥有','在途','已预订','已售出','想要'];
+const STYLES=['甜美','软妹','学院','洛丽塔','JK','汉服','通勤','运动','街头','性感','复古','森系','简约'];
+const SEASONS=['春','夏','秋','冬','四季通用'];
+const TEMPLATES=[
+  {name:'洛丽塔JSK',price:398,style:['洛丽塔'],season:['春','秋'],cat:'连衣裙'},
+  {name:'JK制服裙',price:128,style:['JK'],season:['四季通用'],cat:'下装'},
+  {name:'汉服齐胸襦裙',price:299,style:['汉服'],season:['春','夏'],cat:'连衣裙'},
+  {name:'白衬衫',price:89,style:['通勤','简约'],season:['四季通用'],cat:'上装'},
+  {name:'卫衣',price:159,style:['休闲'],season:['秋','冬'],cat:'上装'},
+  {name:'碎花连衣裙',price:199,style:['森系','甜美'],season:['春','夏'],cat:'连衣裙'},
+  {name:'牛仔裤',price:149,style:['休闲','街头'],season:['四季通用'],cat:'下装'},
+  {name:'针织开衫',price:179,style:['软妹','学院'],season:['春','秋'],cat:'外套'},
+];
+
+// 表单数据
+let fm={closetId:'',name:'',coverImage:'',detailImages:[],price:'0',source:'淘宝',size:'',includeInTotal:true,colors:[],status:'已拥有',styles:[],category:'上装',customTags:[],season:[],notes:'',wearCount:'0',storageLocation:'',purchaseDate:'',imageCompressed:true,page:0};
+let touchStartX=0;
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(SK));if(d){closets=d.closets||[];clothings=d.clothings||[];curId=d.curId||(closets[0]?.id||'')}}catch(e){}
+  if(!closets.length){closets.push({id:'c'+Date.now(),name:'我的衣柜',isPrivate:false,createdAt:fmtDate(new Date())});curId=closets[0].id}
+  save();updateInstallmentDisplay&&updateInstallmentDisplay();
+}
+function save(){localStorage.setItem(SK,JSON.stringify({closets:closets,clothings:clothings,curId:curId,savedAt:new Date().toISOString()}))}
+function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function F(n){return Number(n||0).toFixed(2)}
+
+function curCloset(){return closets.find(c=>c.id===curId)||closets[0]||{}}
+
+// ====== 渲染 ======
+function render(){
+  const cc=curCloset();document.getElementById('closetTag').textContent=cc.name||'lo';
+  document.getElementById('fmCloset').innerHTML=closets.map(c=>`<option value="${c.id}" ${c.id===curId?'selected':''}>${c.name}</option>`).join('');
+
+  const mine=applySort(clothings.filter(c=>c.closetId===curId));
+  let ct=0,bl=0;mine.forEach(function(c){if(c.includeInTotal!==false)ct+=Number(c.price||0);bl+=Number(c.balance||0)});
+  document.getElementById('topTotal').textContent='¥'+F(ct);
+  document.getElementById('topCount').textContent=mine.length;
+  document.getElementById('topBalance').textContent=bl>0?'¥'+F(bl):'无';
+  if(searchActive){mine=mine.filter(function(c){return matchSearch(c)})}
+  if(searchActive){document.getElementById('searchResult').textContent=(searchText||Object.keys(searchFilters).length?'找到 '+mine.length+' 件':'')}
+  const grid=document.getElementById('clothingGrid');
+  const empty=document.getElementById('emptyState');
+  if(!mine.length){grid.innerHTML='';empty.style.display='block'}
+  else{
+    empty.style.display='none';
+    grid.innerHTML='';
+    mine.forEach(function(c){
+      var card=document.createElement('div');card.className='clothing-card';card.style.position='relative';
+      if(multiSelectMode){
+        card.onclick=function(e){e.stopPropagation();toggleSelectCard(c.id)};
+        var cb=document.createElement('div');cb.style.cssText='position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;z-index:5;display:flex;align-items:center;justify-content:center;font-size:14px';
+        cb.style.background=selectedIds.indexOf(c.id)>=0?'var(--pink)':'rgba(255,255,255,.8)';
+        cb.style.border='2px solid '+ (selectedIds.indexOf(c.id)>=0?'var(--pink)':'#CCC');
+        cb.style.color=selectedIds.indexOf(c.id)>=0?'#FFF':'transparent';
+        cb.textContent='✓';card.appendChild(cb);
+      }else{
+        card.onclick=function(){openEdit(c.id)};
+      }
+      // 长按删除
+      var pressTimer;card.addEventListener('touchstart',function(){pressTimer=setTimeout(function(){deleteSingleCard(c.id)},800)});card.addEventListener('touchend',function(){clearTimeout(pressTimer)});card.addEventListener('touchmove',function(){clearTimeout(pressTimer)});
+      card.addEventListener('mousedown',function(){pressTimer=setTimeout(function(){deleteSingleCard(c.id)},800)});card.addEventListener('mouseup',function(){clearTimeout(pressTimer)});card.addEventListener('mouseleave',function(){clearTimeout(pressTimer)});
+      var coverDiv=document.createElement('div');coverDiv.className='cover';coverDiv.textContent='👗';
+      if(c.coverImage){var img=document.createElement('img');img.className='cover';img.src=c.coverImage;card.appendChild(img)}else{card.appendChild(coverDiv)}
+      var info=document.createElement('div');info.className='info';
+      info.innerHTML='<div class="cname">'+(c.name||'未命名')+'</div><div class="cprice">¥'+F(c.price)+'</div>';
+      // 尾款标签
+      if(c.balance&&c.balance>0){var today=new Date();var start=c.balanceStartDate?new Date(c.balanceStartDate):null;info.innerHTML+='<div style="margin-top:3px"><span onclick="event.stopPropagation();repayBalance(\''+c.id+'\')" style="background:#FFF3E0;color:#E65100;font-size:9px;padding:3px 8px;border-radius:8px;font-weight:600;cursor:pointer">待结清 ¥'+F(c.balance)+(start?' · 始于'+fmtDate(start):'')+'</span></div>'}
+      info.innerHTML+='<div style="display:flex;gap:3px;margin-top:3px"><button onclick="event.stopPropagation();quickWear(\''+c.id+'\')" style="background:#F5F0F2;border:none;color:#999;font-size:8px;padding:1px 7px;border-radius:8px;cursor:pointer">👆'+(c.wearCount||0)+'次</button><button onclick="event.stopPropagation();openEdit(\''+c.id+'\')" style="background:#FFF0F4;border:none;color:#FF9CB0;font-size:8px;padding:1px 7px;border-radius:8px;cursor:pointer">✎编辑</button></div>';
+      if(c.styles&&c.styles.length){var tags=document.createElement('div');tags.className='ctags';c.styles.slice(0,2).forEach(function(s){var t=document.createElement('span');t.className='ctag';t.textContent=s;tags.appendChild(t)});info.appendChild(tags)}
+      card.appendChild(info);grid.appendChild(card);
+    });
+    // 多选时底部显示删除按钮
+    if(multiSelectMode&&selectedIds.length>0){
+      var delBar=document.createElement('div');delBar.id='deleteBar';
+      delBar.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:150;background:var(--danger);color:#FFF;padding:10px 24px;border-radius:24px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(255,82,82,.4);max-width:420px;text-align:center';
+      delBar.textContent='🗑 删除选中('+selectedIds.length+')件';
+      delBar.onclick=deleteSelected;
+      document.body.appendChild(delBar);
+    }else{var exist=document.getElementById('deleteBar');if(exist)exist.remove()}
+  }
+
+  // 衣柜切换列表
+  var cl=document.getElementById('closetList');cl.innerHTML='';
+  closets.forEach(function(c){
+    var item=document.createElement('div');item.className='tpl-item';
+    if(c.id===curId)item.style.background='var(--pinkBg)';
+    item.onclick=function(){selectCloset(c.id)};
+    item.innerHTML='<span class="tpl-name">'+c.name+'</span><span class="tpl-price">'+clothings.filter(function(x){return x.closetId===c.id}).length+'件</span>';
+    cl.appendChild(item);
+  });
+}
+
+function updateDate(){document.getElementById('fmDate').value=fmtDate(new Date())}
+
+// ====== 侧边栏 ======
+function newCloset(){
+  const name=prompt('输入新衣柜名称：');if(!name||!name.trim())return;
+  const c={id:'c'+Date.now(),name:name.trim(),isPrivate:false,createdAt:fmtDate(new Date())};
+  closets.push(c);curId=c.id;save();render();showToast('衣柜创建成功 ✅');
+}
+function switchCloset(){document.getElementById('closetModal').classList.add('show')}
+function selectCloset(id){curId=id;clearSearch();save();render();document.getElementById('closetModal').classList.remove('show');showToast('衣柜已切换')}
+function setHome(){showToast('已设为首页 ✅')}
+function deleteCloset(){
+  if(!confirm('删除衣柜将同时删除其中所有衣物，确定吗？'))return;
+  clothings=clothings.filter(c=>c.closetId!==curId);closets=closets.filter(c=>c.id!==curId);
+  if(!closets.length){closets.push({id:'c'+Date.now(),name:'默认衣柜',isPrivate:false,createdAt:fmtDate(new Date())})}
+  curId=closets[0].id;save();render();showToast('衣柜已删除')
+}
+function toggleMultiSelect(){
+  multiSelectMode=!multiSelectMode;selectedIds=[];
+  var exist=document.getElementById('deleteBar');if(exist)exist.remove();
+  var btn=document.getElementById('multiSelectBtn');
+  if(multiSelectMode){btn.querySelector('.bi').textContent='✅';btn.style.color='var(--pink)'}
+  else{btn.querySelector('.bi').textContent='☑';btn.style.color=''}
+  render();showToast(multiSelectMode?'多选模式：点击卡片选择，底部删除':'多选已关闭')
+}
+function deleteSelected(){
+  if(!selectedIds.length){showToast('请先选择衣物');return}
+  if(!confirm('确定删除选中的'+selectedIds.length+'件衣物吗？'))return;
+  clothings=clothings.filter(function(c){return selectedIds.indexOf(c.id)===-1});
+  selectedIds=[];multiSelectMode=false;
+  var btn=document.getElementById('multiSelectBtn');
+  btn.querySelector('.bi').textContent='☑';btn.style.color='';
+  save();render();showToast('已删除')
+}
+function toggleSelectCard(id){
+  var idx=selectedIds.indexOf(id);
+  if(idx>=0)selectedIds.splice(idx,1);else selectedIds.push(id);
+  render();
+}
+// ====== 搜索系统 ======
+var searchActive=false,searchText='',searchFilters={};
+function toggleSearch(){
+  searchActive=!searchActive;var bar=document.getElementById('searchBar');var btn=document.getElementById('searchBtn');
+  if(searchActive){bar.style.display='block';btn.querySelector('img').style.opacity='0.5';document.getElementById('searchInput').focus();initFilterChips()}
+  else{bar.style.display='none';btn.querySelector('img').style.opacity='1';clearSearch()}
+}
+function initFilterChips(){
+  var mine=clothings.filter(function(c){return c.closetId===curId});
+  var allStyles=[];mine.forEach(function(c){if(c.styles)c.styles.forEach(function(s){if(allStyles.indexOf(s)<0)allStyles.push(s)})});
+  document.getElementById('filterChips').innerHTML=allStyles.slice(0,8).map(function(s){
+    return'<span class="tag'+(searchFilters.style===s?' on':'')+'" onclick="searchFilters.style=searchFilters.style===s?null:s;applySearch();initFilterChips()">'+s+'</span>';
+  }).join('')+
+    '<span class="tag'+(searchFilters.season?' on':'')+'" onclick="searchFilters.season=searchFilters.season?null:\'四季通用\';applySearch();initFilterChips()">四季</span>'+
+    '<span class="tag'+(searchFilters.balance?' on':'')+'" onclick="searchFilters.balance=searchFilters.balance?null:true;applySearch();initFilterChips()">有尾款</span>';
+}
+function applySearch(){
+  searchText=document.getElementById('searchInput').value.toLowerCase().trim();
+  render();
+  var filtered=clothings.filter(function(c){return matchSearch(c)});
+  document.getElementById('searchResult').textContent=searchText||Object.keys(searchFilters).length?'找到 '+filtered.length+' 件':'';
+}
+function matchSearch(c){
+  if(c.closetId!==curId)return false;
+  if(searchText&&(c.name||'').toLowerCase().indexOf(searchText)<0&&(c.notes||'').toLowerCase().indexOf(searchText)<0)return false;
+  if(searchFilters.style&&(!c.styles||c.styles.indexOf(searchFilters.style)<0))return false;
+  if(searchFilters.season&&(!c.season||c.season.indexOf(searchFilters.season)<0))return false;
+  if(searchFilters.balance&&(!c.balance||c.balance<=0))return false;
+  return true;
+}
+function clearSearch(){
+  searchText='';searchFilters={};document.getElementById('searchInput').value='';
+  document.getElementById('searchResult').textContent='';document.getElementById('filterChips').innerHTML='';
+  render();
+}
+function deleteSingleCard(id){
+  if(!confirm('确定删除这件衣物吗？'))return;
+  clothings=clothings.filter(function(c){return c.id!==id});
+  save();render();showToast('已删除')
+}
+var sortMode=0; // 0=时间, 1=价格↓, 2=价格↑, 3=名称
+function toggleSort(){sortMode=(sortMode+1)%4;var labels=['按时间','价格↓','价格↑','按名称'];render();showToast('排序: '+labels[sortMode])}
+function applySort(list){
+  if(sortMode===1)list.sort(function(a,b){return (b.price||0)-(a.price||0)});
+  else if(sortMode===2)list.sort(function(a,b){return (a.price||0)-(b.price||0)});
+  else if(sortMode===3)list.sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
+  else list.sort(function(a,b){return (b.purchaseDate||'').localeCompare(a.purchaseDate||'')});
+  return list
+}
+function quickWear(id){var c=clothings.find(function(x){return x.id===id});if(!c)return;c.wearCount=(c.wearCount||0)+1;save();render();showToast('👆 '+c.name+' 穿过 '+(c.wearCount)+' 次')}
+function openEdit(id){
+  var c=clothings.find(function(x){return x.id===id});if(!c)return;
+  editId=id;fm.closetId=c.closetId;fm.name=c.name;fm.coverImage=c.coverImage;fm.price=String(c.price||0);fm.deposit=String(c.deposit||0);
+  fm.source=c.source;fm.size=c.size;fm.includeInTotal=c.includeInTotal!==false;fm.colors=[...c.colors||[]];fm.status=c.status;fm.styles=[...c.styles||[]];
+  fm.category=c.category;fm.customTags=[...c.customTags||[]];fm.season=[...c.season||[]];fm.notes=c.notes;
+  fm.wearCount=String(c.wearCount||0);fm.storageLocation=c.storageLocation;fm.purchaseDate=c.purchaseDate;fm.detailImages=[...c.detailImages||[]];
+  document.getElementById('addModal').classList.add('show');
+  document.querySelector('.modal-title').textContent='编辑服饰';
+  document.getElementById('fmName').value=fm.name;document.getElementById('fmPrice').value=fm.price;document.getElementById('fmDeposit').value=fm.deposit;
+  document.getElementById('fmSize').value=c.size||'';document.getElementById('fmWear').value=fm.wearCount;document.getElementById('fmLocation').value=fm.storageLocation;
+  document.getElementById('fmNotes').value=fm.notes;document.getElementById('fmDate').value=fm.purchaseDate;
+  var cp=document.getElementById('coverPreview');var ci=document.getElementById('coverIcon');var ct=document.getElementById('coverText');
+  if(fm.coverImage){cp.src=fm.coverImage;cp.style.display='block';ci.style.display='none';ct.style.display='none'}
+  else{cp.style.display='none';ci.style.display='block';ct.style.display='block'}
+  document.getElementById('fmTotalSwitch').className='switch'+(fm.includeInTotal?' on':'');
+  if(c.balanceStartDate)document.getElementById('fmBalanceDue').value=c.balanceStartDate;
+  updateBalance();renderTags();renderDetails();goPage(0);
+}
+function showOverdueList(){
+  var today=new Date();var mine=clothings.filter(function(c){return c.closetId===curId&&c.balance>0&&c.balanceStartDate});
+  mine.sort(function(a,b){return new Date(a.balanceStartDate)-new Date(b.balanceStartDate)});
+  var content=mine.map(function(c){var d=new Date(c.balanceStartDate);var overdue=d<today;return'<div style="background:'+(overdue?'#FFEBEE':'#FFF8E1')+';border-radius:10px;padding:10px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center"><div><b>'+c.name+'</b><div style="font-size:10px;color:#999">到期: '+fmtDate(d)+(overdue?' ⚠️逾期':'')+'</div></div><div><span style="color:'+(overdue?'#C62828':'#E65100')+';font-weight:700">¥'+F(c.balance)+'</span><button onclick="repayBalance(\''+c.id+'\')" style="margin-left:8px;background:#FFAB91;color:#FFF;border:none;padding:3px 10px;border-radius:10px;font-size:10px;cursor:pointer">还款</button></div></div>'}).join('');
+  var tpl=document.getElementById('tplModal');var card=tpl.querySelector('.inner-card');
+  card.querySelector('.inner-title').textContent='📋 尾款清单';
+  card.querySelector('#tplList').innerHTML=content||'<div style="text-align:center;padding:20px;color:#999">🎉 没有待付尾款</div>';
+  card.querySelector('.btn-gray').style.display='block';
+  tpl.classList.add('show')
+}
+function repayBalance(id){
+  var c=clothings.find(function(x){return x.id===id});if(!c||!c.balance||c.balance<=0){showToast('无需还款');return}
+  if(!confirm('确认结清尾款 ¥'+F(c.balance)+' 吗？'))return;
+  c.deposit=c.price;c.balance=0;save();render();showToast('✅ 尾款已结清！')
+}
+function togglePrivate(){
+  const cc=curCloset();cc.isPrivate=!cc.isPrivate;save();render();
+}
+
+// ====== 新增表单 ======
+function openAdd(){editId=null;fm=resetForm();updateDate();document.querySelector('.modal-title').textContent='新增服饰';renderTags();render();document.getElementById('addModal').classList.add('show');goPage(0)}
+function closeAdd(){
+  var hasContent=fm.name||fm.coverImage||document.getElementById('fmName').value;
+  if(hasContent){if(!confirm('放弃编辑？未保存的内容将丢失'))return}
+  editId=null;fm=resetForm();document.getElementById('addModal').classList.remove('show');
+  document.querySelector('.modal-title').textContent='新增服饰';
+  document.getElementById('coverPreview').style.display='none';document.getElementById('coverIcon').style.display='block';document.getElementById('coverText').style.display='block';
+  document.getElementById('fmName').value='';document.getElementById('fmPrice').value='0';document.getElementById('fmDeposit').value='0';
+  document.getElementById('fmSize').value='';document.getElementById('fmWear').value='0';document.getElementById('fmLocation').value='';
+  document.getElementById('fmNotes').value='';document.getElementById('balanceGroup').style.display='none';
+  updateDate();renderTags();renderDetails()
+}
+function resetForm(){
+  return {closetId:curId,name:'',coverImage:'',detailImages:[],price:'0',deposit:'0',balanceStartDate:'',source:'淘宝',size:'',includeInTotal:true,colors:[],status:'已拥有',styles:[],category:'上装',customTags:[],season:[],notes:'',wearCount:'0',storageLocation:'',purchaseDate:fmtDate(new Date()),imageCompressed:true,page:0}
+}
+function goToBalance(){goPage(0);setTimeout(function(){document.getElementById('fmDeposit').focus();document.getElementById('fmDeposit').scrollIntoView({behavior:'smooth'})},300)}
+function updateBalance(){
+  var price=parseFloat(document.getElementById('fmPrice').value)||0;
+  var deposit=parseFloat(document.getElementById('fmDeposit').value)||0;
+  var balance=Math.max(0,price-deposit);
+  var g=document.getElementById('balanceGroup');
+  if(balance>0){g.style.display='block';document.getElementById('balanceDisplay').textContent='¥'+F(balance)+'（待结清）'}
+  else{g.style.display='none'}
+}
+function goPage(n){
+  fm.page=n;
+  for(let i=0;i<3;i++){document.getElementById('page'+i).classList.toggle('active',i===n);document.getElementById('dot'+i).classList.toggle('on',i===n)}
+}
+function handleSwipe(endX){
+  const dx=touchStartX-endX;if(Math.abs(dx)>50){if(dx>0&&fm.page<2)goPage(fm.page+1);else if(dx<0&&fm.page>0)goPage(fm.page-1)}
+}
+
+// 渲染标签组
+function renderTags(){
+  var container;
+  // 颜色标签
+  container=document.getElementById('colorTags');container.innerHTML='';
+  COLORS.forEach(function(c){
+    var t=document.createElement('span');t.className='tag'+(fm.colors.includes(c)?' on':'');t.textContent=c;
+    t.onclick=function(){toggleArr('colors',c)};container.appendChild(t);
+  });
+  // 状态标签
+  container=document.getElementById('statusTags');container.innerHTML='';
+  STATUS.forEach(function(s){
+    var t=document.createElement('span');t.className='tag'+(fm.status===s?' on':'');t.textContent=s;
+    t.onclick=function(){fm.status=s;renderTags()};container.appendChild(t);
+  });
+  // 风格标签
+  container=document.getElementById('styleTags');container.innerHTML='';
+  STYLES.forEach(function(s){
+    var t=document.createElement('span');t.className='tag'+(fm.styles.includes(s)?' on':'');t.textContent=s;
+    t.onclick=function(){toggleArr('styles',s)};container.appendChild(t);
+  });
+  // 季节标签
+  document.getElementById('seasonTags').innerHTML='';document.getElementById('seasonTags2').innerHTML='';
+  SEASONS.forEach(function(s){
+    var t1=document.createElement('span');t1.className='tag'+(fm.season.includes(s)?' on':'');t1.textContent=s;
+    t1.onclick=function(){toggleArr('season',s)};
+    document.getElementById('seasonTags').appendChild(t1);
+    var t2=document.createElement('span');t2.className='tag'+(fm.season.includes(s)?' on':'');t2.textContent=s;
+    t2.onclick=function(){toggleArr('season',s)};
+    document.getElementById('seasonTags2').appendChild(t2);
+  });
+  // 自定义标签
+  container=document.getElementById('customTags');container.innerHTML='';
+  fm.customTags.forEach(function(tagVal){
+    var t=document.createElement('span');t.className='tag on';
+    t.innerHTML=tagVal+' <span class="remove">✕</span>';
+    t.querySelector('.remove').onclick=function(e){e.stopPropagation();fm.customTags=fm.customTags.filter(function(x){return x!==tagVal});renderTags()};
+    container.appendChild(t);
+  });
+  document.getElementById('fmTotalSwitch').className='switch'+(fm.includeInTotal?' on':'');
+}
+function toggleArr(field,val){
+  const arr=fm[field];const i=arr.indexOf(val);
+  if(i>=0)arr.splice(i,1);else arr.push(val);renderTags()
+}
+function addCustomTag(){
+  const inp=document.getElementById('tagInput');const t=inp.value.trim();if(!t)return;
+  if(!fm.customTags.includes(t))fm.customTags.push(t);inp.value='';renderTags()
+}
+function toggleSwitch(switchId,field){
+  fm.includeInTotal=!fm.includeInTotal;renderTags()
+}
+
+// 图片
+function uploadCover(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;readImg(f,url=>{fm.coverImage=url;document.getElementById('coverPreview').src=url;document.getElementById('coverPreview').style.display='block';document.getElementById('coverIcon').style.display='none';document.getElementById('coverText').style.display='none'})};inp.click()
+}
+let detailImgs=[];
+function uploadDetail(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+  inp.onchange=()=>{
+    const files=Array.from(inp.files).slice(0,9-fm.detailImages.length);
+    let loaded=0;
+    files.forEach(f=>{readImg(f,url=>{fm.detailImages.push(url);loaded++;if(loaded===files.length)renderDetails()})});
+    if(!files.length)renderDetails();
+  };inp.click()
+}
+function renderDetails(){
+  const grid=document.getElementById('detailGrid');
+  grid.innerHTML=fm.detailImages.map(u=>`<div class="upload-small"><img src="${u}"></div>`).join('');
+  if(fm.detailImages.length<9)grid.innerHTML+='<div class="upload-add" onclick="uploadDetail()">＋</div>';
+}
+function readImg(file,cb){
+  const reader=new FileReader();reader.onload=()=>cb(reader.result);reader.readAsDataURL(file)
+}
+
+// 图鉴
+function openTemplate(){
+  var tl=document.getElementById('tplList');tl.innerHTML='';
+  TEMPLATES.forEach(function(t,i){
+    var item=document.createElement('div');item.className='tpl-item';
+    item.onclick=function(){pickTpl(i)};
+    item.innerHTML='<span class="tpl-name">'+t.name+'</span><span class="tpl-price">¥'+t.price+'</span><span class="tpl-style">'+t.style.join('、')+'</span>';
+    tl.appendChild(item);
+  });
+  document.getElementById('tplModal').classList.add('show')
+}
+function pickTpl(i){
+  const t=TEMPLATES[i];fm.name=t.name;fm.price=String(t.price);fm.styles=[...t.style];fm.season=[...t.season];fm.category=t.cat;
+  document.getElementById('fmName').value=fm.name;document.getElementById('fmPrice').value=fm.price;
+  document.getElementById('fmCategory').value=fm.category;
+  document.getElementById('tplModal').classList.remove('show');renderTags();showToast('图鉴信息已回填 ✅')}
+
+// ====== 统计 & 时间轴 ======
+function showStats(){
+  var mine=clothings.filter(function(c){return c.closetId===curId});
+  var totalValue=0;mine.forEach(function(c){totalValue+=Number(c.price||0)});
+  // 风格分布
+  var styleMap={};mine.forEach(function(c){if(c.styles)c.styles.forEach(function(s){styleMap[s]=(styleMap[s]||0)+1})});
+  var styleList=Object.keys(styleMap).sort(function(a,b){return styleMap[b]-styleMap[a]}).slice(0,6);
+  // 季节分布
+  var seasonMap={};mine.forEach(function(c){if(c.season)c.season.forEach(function(s){seasonMap[s]=(seasonMap[s]||0)+1})});
+  // 类别分布
+  var catMap={};mine.forEach(function(c){catMap[c.category||'其他']=(catMap[c.category||'其他']||0)+1});
+  var catList=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]});
+  // 价位分布
+  var cheap=mine.filter(function(c){return c.price<200}).length,mid=mine.filter(function(c){return c.price>=200&&c.price<1000}).length,exp=mine.filter(function(c){return c.price>=1000}).length;
+  // 穿着排行
+  var topWear=mine.filter(function(c){return c.wearCount>0}).sort(function(a,b){return b.wearCount-a.wearCount}).slice(0,5);
+  var content='<div style="background:#FFF;border-radius:14px;padding:14px;margin-bottom:8px"><img src="assets/stats_overview.png" style="width:24px;height:24px;vertical-align:middle;margin-right:6px"><b>'+curCloset().name+' 统计</b><br>共 '+mine.length+' 件 · 总价 ¥'+F(totalValue)+'</div>';
+  content+='<div style="background:#FFF;border-radius:14px;padding:14px;margin-bottom:8px"><img src="assets/stats_style.png" style="width:24px;height:24px;vertical-align:middle;margin-right:6px"><b>风格分布</b><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+styleList.map(function(s){var w=Math.max(30,Math.round(styleMap[s]/mine.length*100));return'<div style="flex:1;min-width:60px;text-align:center;background:#FFF0F4;border-radius:10px;padding:8px 4px"><div style="font-weight:700;color:#FF9CB0">'+s+'</div><div style="font-size:11px;color:#999">'+styleMap[s]+'件</div><div style="height:4px;background:#FFE0E8;border-radius:2px;margin-top:4px"><div style="height:100%;background:#FF9CB0;border-radius:2px;width:'+w+'%"></div></div></div>'}).join('')+'</div></div>';
+  content+='<div style="background:#FFF;border-radius:14px;padding:14px;margin-bottom:8px"><img src="assets/stats_price.png" style="width:24px;height:24px;vertical-align:middle;margin-right:6px"><b>价位分布</b><div style="display:flex;gap:8px;margin-top:6px;text-align:center"><div style="flex:1;background:#E8F5E9;border-radius:10px;padding:8px"><b>'+cheap+'</b><br><span style="font-size:10px">¥200以下</span></div><div style="flex:1;background:#FFF3E0;border-radius:10px;padding:8px"><b>'+mid+'</b><br><span style="font-size:10px">¥200-1000</span></div><div style="flex:1;background:#FFEBEE;border-radius:10px;padding:8px"><b>'+exp+'</b><br><span style="font-size:10px">¥1000+</span></div></div></div>';
+  if(topWear.length)content+='<div style="background:#FFF;border-radius:14px;padding:14px;margin-bottom:8px"><img src="assets/stats_wear.png" style="width:24px;height:24px;vertical-align:middle;margin-right:6px"><b>最爱穿TOP5</b>'+topWear.map(function(c,i){return'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F5F0F2"><span>'+(i+1)+'. '+c.name+'</span><span style="color:#FF9CB0">'+c.wearCount+'次</span></div>'}).join('')+'</div>';
+  content+='<div style="background:#FFF;border-radius:14px;padding:14px"><img src="assets/stats_category.png" style="width:24px;height:24px;vertical-align:middle;margin-right:6px"><b>类别</b><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+catList.map(function(c){return'<span style="background:#F5F0F2;padding:3px 10px;border-radius:10px;font-size:11px">'+c+' ×'+catMap[c]+'</span>'}).join('')+'</div></div>';
+  showPopup('📊 衣柜统计',content)
+}
+function showTimeline(){
+  var mine=clothings.filter(function(c){return c.closetId===curId}).sort(function(a,b){return (b.purchaseDate||'').localeCompare(a.purchaseDate||'')});
+  var content=mine.length?mine.map(function(c,i){
+    var tags=[];if(c.balance>0)tags.push('<span style="background:#FFF3E0;color:#E65100;font-size:9px;padding:1px 6px;border-radius:6px">待付¥'+F(c.balance)+'</span>');
+    if(c.styles&&c.styles[0])tags.push('<span style="background:#FFF0F4;color:#FF9CB0;font-size:9px;padding:1px 6px;border-radius:6px">'+c.styles[0]+'</span>');
+    return'<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F5F0F2;align-items:center"><div style="font-size:30px">'+c.emoji||'👗'+'</div><div style="flex:1"><b>'+c.name+'</b><div style="font-size:10px;color:#999">'+c.purchaseDate+' · ¥'+F(c.price)+'</div><div>'+tags.join(' ')+'</div></div></div>'
+  }).join(''):'<div style="text-align:center;padding:20px;color:#999">还没有衣物记录</div>';
+  showPopup('📅 购入时间轴',content)
+}
+function showPopup(title,content){
+  var tpl=document.getElementById('tplModal');var card=tpl.querySelector('.inner-card');
+  card.querySelector('.inner-title').textContent=title;
+  card.querySelector('#tplList').innerHTML=content;
+  card.querySelector('.btn-gray').style.display='block';
+  tpl.classList.add('show')
+}
+// 提交
+function submitForm(){
+  fm.name=document.getElementById('fmName').value;fm.price=document.getElementById('fmPrice').value||'0';fm.deposit=document.getElementById('fmDeposit').value||'0';
+  fm.source=document.getElementById('fmSource').value;fm.size=document.getElementById('fmSize').value;
+  fm.category=document.getElementById('fmCategory').value;fm.notes=document.getElementById('fmNotes').value;
+  fm.wearCount=document.getElementById('fmWear').value||'0';fm.storageLocation=document.getElementById('fmLocation').value;
+  fm.purchaseDate=document.getElementById('fmDate').value;fm.closetId=document.getElementById('fmCloset').value;
+  if(!fm.name.trim()){showToast('请输入服饰名称');return}
+  if(editId){var idx=clothings.findIndex(function(x){return x.id===editId});if(idx>=0){var c=clothings[idx];c.name=fm.name.trim();c.price=parseFloat(fm.price)||0;c.deposit=parseFloat(fm.deposit)||0;c.balance=Math.max(0,(parseFloat(fm.price)||0)-(parseFloat(fm.deposit)||0));c.balanceStartDate=document.getElementById('fmBalanceDue').value;c.coverImage=fm.coverImage;c.detailImages=fm.detailImages;c.source=fm.source;c.size=fm.size;c.includeInTotal=fm.includeInTotal;c.colors=[...fm.colors];c.status=fm.status;c.styles=[...fm.styles];c.category=fm.category;c.customTags=[...fm.customTags];c.season=[...fm.season];c.notes=fm.notes;c.wearCount=parseInt(fm.wearCount)||0;c.storageLocation=fm.storageLocation;c.purchaseDate=fm.purchaseDate;c.updatedAt=fmtDate(new Date())}editId=null;save();render();document.getElementById('addModal').classList.remove('show');showToast('修改成功 ✅')}else{
+  clothings.push({
+    id:'t'+Date.now(),closetId:fm.closetId,name:fm.name.trim(),coverImage:fm.coverImage,
+    detailImages:fm.detailImages,price:parseFloat(fm.price)||0,deposit:parseFloat(fm.deposit)||0,balance:Math.max(0,(parseFloat(fm.price)||0)-(parseFloat(fm.deposit)||0)),balanceStartDate:document.getElementById('fmBalanceDue').value,source:fm.source,size:fm.size,
+    includeInTotal:fm.includeInTotal,colors:[...fm.colors],status:fm.status,styles:[...fm.styles],
+    category:fm.category,customTags:[...fm.customTags],season:[...fm.season],notes:fm.notes,
+    wearCount:parseInt(fm.wearCount)||0,storageLocation:fm.storageLocation,
+    purchaseDate:fm.purchaseDate,imageCompressed:fm.imageCompressed,createdAt:fmtDate(new Date())
+  });
+  save();render();document.getElementById('addModal').classList.remove('show');showToast('添加成功 ✅')}
+}
+
+// Toast
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2000)
+}
+
+// 启动
+load();render();updateDate();
+document.getElementById('fmNotes').addEventListener('input',function(){document.getElementById('noteCount').textContent=this.value.length+'/500'});
+</script>
+</body>
+</html>
